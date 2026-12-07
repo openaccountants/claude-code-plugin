@@ -2,7 +2,7 @@
 
 Connect Claude Code to OpenAccountants tax skills via MCP, with slash commands for tax and accounting workflows.
 
-Skills include accountant-reviewed versions and source-cited drafts. Check the [current catalogue](https://www.openaccountants.com/skills) and [review method](https://www.openaccountants.com/review-method) for each skill's review status, reviewer, version and review date. Authorship or a jurisdiction lead's name does not establish professional review of every skill version.
+Skills include accountant-approved versions (`approved`) and source-cited drafts (`not_yet_approved`). Check each skill's returned approval label or the [current catalogue](https://www.openaccountants.com/skills) and [review method](https://www.openaccountants.com/review-method) for its review status, reviewer, version and review date. Authorship or a jurisdiction lead's name does not establish professional review of every skill version.
 
 ## What you get
 
@@ -13,7 +13,7 @@ Skills include accountant-reviewed versions and source-cited drafts. Check the [
 | `/openaccountants:prepare-income-tax` | Annual income tax return for any jurisdiction |
 | `/openaccountants:classify-transactions` | Bank-statement → categorized P&L using local chart of accounts |
 | `/openaccountants:check-deadlines` | Upcoming filing & payment deadlines |
-| `/openaccountants:engage-accountant` | Hand off to a verified human accountant |
+| `/openaccountants:engage-accountant` | Offer an accountant directory, booking link or (when requested) paid review request |
 
 Plus an **auto-invoked Agent Skill** at `skills/openaccountants-onboarding/SKILL.md` — Claude will reach for the MCP tools any time the user asks a tax/accounting question, even without an explicit slash command.
 
@@ -34,21 +34,22 @@ After loading the plugin, ask Claude:
 
 > Help me prepare an Australian GST/BAS working paper for the quarter ending 30 September 2026.
 
-Claude will use `start` with the question, confirmed period and jurisdiction `AU`, fetch the exact returned skill slugs and retrieve relevant deferred sections. Before applying a skill, it checks the jurisdiction, period, sources and version-specific review record. It cites available provenance, states evidence gaps and offers an accountant contact link when requested.
+Claude will use `start` with the question, confirmed period and jurisdiction `AU`, open the exact returned skill slugs with `get_skill` and load any deferred sections with `sections` or `all_sections: true`. Before applying a skill, it checks the jurisdiction, period, sources and returned approval label (`approved` vs `not_yet_approved`). It cites available provenance, states evidence gaps and offers an accountant contact link when requested.
 
 ## What's under the hood
 
-All commands and the onboarding skill ultimately call the **public OpenAccountants MCP server** at `https://www.openaccountants.com/api/mcp`. The following 5 retrieval tools are part of a larger tool inventory. Discover the current advertised schemas before use:
+All commands and the onboarding skill call the **public OpenAccountants MCP server** at `https://www.openaccountants.com/api/mcp`. The server advertises 6 tools:
 
 | Tool | Purpose |
 |---|---|
-| `start` | Required intent and optional jurisdiction scope a question |
-| `list_skills` | Browse by jurisdiction, domain or role; follow `next_offset` with the same filters |
-| `get_skill` | Fetch a skill version, available provenance and section index |
-| `get_skill_sections` | Fetch deferred sections needed for the question |
-| `search_skills` | Keyword search across published content |
+| `start` | Call first with `intent` (and optional `jurisdiction`, `acting_as`, `reason`, `taxpayer_type`) to get skills to open or a jurisdiction menu; pass `intent: ""` for topics, jurisdiction codes, coverage and library review status |
+| `get_skill` | Open a skill by `slug`; returns the method, approval label (`approved` or `not_yet_approved`), `section_index` and provenance footer. Pass `sections` (array of integer index numbers) or `all_sections: true` for parts not inlined |
+| `get_deadlines` | Filing and payment deadlines and recurring filing rhythms for a country or US state (`jurisdiction`, `horizon_days`) |
+| `validate_vat_number` | Live VIES check for EU 27 + `XI` (Northern Ireland; use `EL` for Greece) |
+| `compute` | Compute tax figures with tested calculators for supported `engine` values using user-supplied `facts` and `tax_year` |
+| `share_with_openaccountants` | Call only when the user asks: send an anonymised `note` (no PII), or set `request_review: true` to request paid accountant review/work (requires `working_paper`, `jurisdiction`, `scenario`, `contact_email`; initial call is free, work is paid with fee agreed first) |
 
-For a capability question with no tax intent yet, use the advertised `start_help` tool. Other tools can save or send information, so do not assume the complete server is read-only. Discovery requests should contain only non-identifying scope, not bank statements, taxpayer identifiers or full working papers. Saving or sending content requires the user’s explicit agreement to the destination and specific information. See the [privacy policy](https://www.openaccountants.com/privacy).
+Do not assume every advertised tool is read-only: `share_with_openaccountants` sends data to OpenAccountants and requires the user’s explicit request and agreement. Discovery requests should contain only non-identifying scope, not bank statements, taxpayer identifiers or full working papers. See the [privacy policy](https://www.openaccountants.com/privacy).
 
 ## Jurisdictions
 
@@ -60,11 +61,11 @@ Every other UN member state has at least foundational coverage.
 
 ## Important
 
-These skills produce **working papers, not filed returns**. Check each fetched version’s applicability, sources and published review record before using it. Preserve available provenance and contact links; do not invent a reviewer or booking link. Reading or applying skills does not create an engagement. Have a qualified professional review before filing or relying on a working paper.
+These skills produce **working papers, not filed returns**. Check each fetched version’s applicability, sources, approval label (`approved` vs `not_yet_approved`) and published review record before using it. Preserve available provenance and contact links; do not invent a reviewer or booking link. Reading or applying skills does not create an engagement. Have a qualified professional review before filing or relying on a working paper.
 
 ## Licence
 
-MIT for this plugin wrapper. Skill content has separate terms from this wrapper. The source repository's [licensing document](https://github.com/openaccountants/openaccountants/blob/main/LICENSING.md) describes the source-available Open Accountants Skills License, commercial options, third-party copyleft exceptions and prior AGPL releases. Check the terms for the skill version you use.
+MIT for this plugin wrapper. Skill content fetched from the MCP server has separate terms; check the source repository's [licensing document](https://github.com/openaccountants/openaccountants/blob/main/LICENSING.md) for the version-specific terms of any skill you use.
 
 ## Links
 
