@@ -16,7 +16,7 @@ The user said: $ARGUMENTS
 
 3. Produce a chronological calendar showing the supported date, obligation, form and source skill slug. Include penalties only when supported by the fetched sources; mark unsupported fields as unconfirmed. Distinguish filing and payment dates and any conditions or extensions.
 
-4. Highlight deadlines within the next 30 days as `URGENT`, using the user’s confirmed date window and the current date. Surface relevant warnings and jurisdiction-specific conditions from the skills. Cite each skill slug and its available version, approval label (`approved` vs `not_yet_approved`) or review date. Attribute authorship and professional review separately, naming a reviewer only when an `approved` record identifies one. Preserve available provenance and contact links; do not invent a reviewer or booking link.
+4. Highlight deadlines within the next 30 days as `URGENT`, using the user’s confirmed date window and the current date. Surface relevant warnings and jurisdiction-specific conditions from the skills. Cite each skill slug and its returned approval status (`approved` with named accountant, or `not_yet_approved`; describe a missing record as unconfirmed), plus any available version and review date. Attribute authorship and professional review separately, naming a reviewer only when an `approved` record identifies one. Preserve available provenance and contact links; do not invent a reviewer or booking link.
 
 5. Offer an available accountant contact link if the user wants professional help. This calendar is a working paper and requires professional review before reliance.
 

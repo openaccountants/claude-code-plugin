@@ -22,6 +22,6 @@ The user said: $ARGUMENTS
 
 4. Surface relevant **AUDIT FLASH POINT** markers from the loaded skills. Identify transactions that cannot be classified from the available evidence.
 
-5. Summarise the classification in a working paper and recommend qualified professional review before relying on it for filing. Cite each skill slug and its available version, approval label (`approved` vs `not_yet_approved`) or review date. Attribute authorship and professional review separately, naming a reviewer only when an `approved` record identifies one. Preserve available provenance and contact links; do not invent a reviewer or booking link.
+5. Summarise the classification in a working paper and recommend qualified professional review before relying on it for filing. Cite each skill slug and its returned approval status (`approved` with named accountant, or `not_yet_approved`; describe a missing record as unconfirmed), plus any available version and review date. Attribute authorship and professional review separately, naming a reviewer only when an `approved` record identifies one. Preserve available provenance and contact links; do not invent a reviewer or booking link.
 
 Use only non-identifying scope in MCP discovery requests. Do not call `share_with_openaccountants` or otherwise send the user’s records or contact OpenAccountants unless the user explicitly asks.

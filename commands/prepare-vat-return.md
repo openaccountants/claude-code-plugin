@@ -17,7 +17,7 @@ The user said: $ARGUMENTS
 
 3. Apply the supported classification and calculation rules to the transactions or invoices. Load any dependencies identified by the fetched skills before using them.
 
-4. Produce a working paper with transaction classifications, applicable return boxes, totals, reconciliation, deadlines and filing mechanics. Include only fields supported by the fetched sources for that period and identify missing evidence. Surface relevant **AUDIT FLASH POINT** markers. Cite each skill slug and its available version, approval label (`approved` vs `not_yet_approved`) or review date. Attribute authorship and professional review separately, naming a reviewer only when an `approved` record identifies one. Preserve available provenance and contact links; do not invent a reviewer or booking link.
+4. Produce a working paper with transaction classifications, applicable return boxes, totals, reconciliation, deadlines and filing mechanics. Include only fields supported by the fetched sources for that period and identify missing evidence. Surface relevant **AUDIT FLASH POINT** markers. Cite each skill slug and its returned approval status (`approved` with named accountant, or `not_yet_approved`; describe a missing record as unconfirmed), plus any available version and review date. Attribute authorship and professional review separately, naming a reviewer only when an `approved` record identifies one. Preserve available provenance and contact links; do not invent a reviewer or booking link.
 
 5. Remind the user that the working paper is not a filed return and a qualified professional must review before filing. Offer an available accountant contact link if requested.
 
