@@ -1,6 +1,8 @@
 # OpenAccountants — Claude Code plugin
 
-Adds **800+ accountant-verified tax skills across 190+ jurisdictions** to Claude Code via MCP. Every skill is signed off by a named licensed accountant.
+Connect Claude Code to OpenAccountants tax skills via MCP, with slash commands for tax and accounting workflows.
+
+Skills include accountant-approved versions (`approved`) and source-cited drafts (`not_yet_approved`). Check each skill's returned approval label or the [current catalogue](https://www.openaccountants.com/skills) and [review method](https://www.openaccountants.com/review-method) for its review status, reviewer, version and review date. Authorship or a jurisdiction lead's name does not establish professional review of every skill version.
 
 ## What you get
 
@@ -11,57 +13,43 @@ Adds **800+ accountant-verified tax skills across 190+ jurisdictions** to Claude
 | `/openaccountants:prepare-income-tax` | Annual income tax return for any jurisdiction |
 | `/openaccountants:classify-transactions` | Bank-statement → categorized P&L using local chart of accounts |
 | `/openaccountants:check-deadlines` | Upcoming filing & payment deadlines |
-| `/openaccountants:engage-accountant` | Hand off to a verified human accountant |
+| `/openaccountants:engage-accountant` | Offer an accountant directory, booking link or (when requested) paid review request |
 
 Plus an **auto-invoked Agent Skill** at `skills/openaccountants-onboarding/SKILL.md` — Claude will reach for the MCP tools any time the user asks a tax/accounting question, even without an explicit slash command.
 
 ## Install
 
-### From the community marketplace (once approved)
-
-```
-/plugin install openaccountants@claude-community
-```
-
-### From this repo directly (works today)
+Clone the plugin and load the checkout for the current Claude Code session:
 
 ```bash
-/plugin marketplace add openaccountants/claude-code-plugin
-/plugin install openaccountants@openaccountants
-```
-
-### Local dev / test
-
-```bash
+git clone https://github.com/openaccountants/claude-code-plugin.git openaccountants-claude-code-plugin
 claude --plugin-dir ./openaccountants-claude-code-plugin
 ```
 
+The directory must be the plugin root containing `.claude-plugin/plugin.json`. This repository does not contain a marketplace catalogue, so it cannot itself be added with `/plugin marketplace add`.
+
 ## Try it
 
-After install, ask Claude:
+After loading the plugin, ask Claude:
 
-> *I'm a YC founder with a Delaware C-corp planning to sell. Walk me through Section 1202 QSBS with the OBBBA 2025 changes.*
+> Help me prepare an Australian GST/BAS working paper for the quarter ending 30 September 2026.
 
-Claude will automatically:
-1. Call `start({intent: "QSBS", jurisdiction: "US"})` (via the auto-invoked Skill)
-2. Call `get_skill({slug: "us-section-1202-qsbs"})`
-3. Walk you through the OBBBA-2025 tiered exclusion, the $75M asset cap, the SSTB exclusion list, California non-conformity, and the family-stacking strategy
-4. Surface AUDIT FLASH POINT markers
-5. End with the verified accountant's Calendly link
+Claude will use `start` with the question, confirmed period and jurisdiction `AU`, open the exact returned skill slugs with `get_skill` and load any deferred sections with `sections` or `all_sections: true`. Before applying a skill, it checks the jurisdiction, period, sources and returned approval label (`approved` vs `not_yet_approved`). It cites available provenance, states evidence gaps and offers an accountant contact link when requested.
 
 ## What's under the hood
 
-All commands and the onboarding skill ultimately call the **public OpenAccountants MCP server** at `https://www.openaccountants.com/api/mcp`. The server exposes 5 tools:
+All commands and the onboarding skill call the **public OpenAccountants MCP server** at `https://www.openaccountants.com/api/mcp`. The server advertises 6 tools:
 
 | Tool | Purpose |
 |---|---|
-| `start` | Pass intent + jurisdiction → ready-to-execute plan |
-| `list_skills` | List published skills by jurisdiction / category |
-| `get_skill` | Fetch one skill with full markdown + provenance footer |
-| `get_skill_sections` | Same content split into sections (for skills > 25K tokens) |
-| `search_skills` | Keyword search across published content |
+| `start` | Call first with `intent` (and optional `jurisdiction`, `acting_as`, `reason`, `taxpayer_type`) to get skills to open or a jurisdiction menu; pass `intent: ""` for topics, jurisdiction codes, coverage and library review status |
+| `get_skill` | Open a skill by `slug`; returns the method, approval label (`approved` or `not_yet_approved`), `section_index` and provenance footer. Pass `sections` (array of integer index numbers) or `all_sections: true` for parts not inlined |
+| `get_deadlines` | Filing and payment deadlines and recurring filing rhythms for a country or US state (`jurisdiction`, `horizon_days`) |
+| `validate_vat_number` | Live VIES check for EU 27 + `XI` (Northern Ireland; use `EL` for Greece) |
+| `compute` | Compute tax figures with tested calculators for supported `engine` values using user-supplied `facts` and `tax_year` |
+| `share_with_openaccountants` | Call only when the user asks: send an anonymised `note` (no PII), or set `request_review: true` to request paid accountant review/work (requires `working_paper`, `jurisdiction`, `scenario`, `contact_email`; initial call is free, work is paid with fee agreed first) |
 
-All read-only. No auth, no signup, rate-limited at 60 req/min/IP.
+Do not assume every advertised tool is read-only: `share_with_openaccountants` sends data to OpenAccountants and requires the user’s explicit request and agreement. Discovery requests should contain only non-identifying scope, not bank statements, taxpayer identifiers or full working papers. See the [privacy policy](https://www.openaccountants.com/privacy).
 
 ## Jurisdictions
 
@@ -73,16 +61,16 @@ Every other UN member state has at least foundational coverage.
 
 ## Important
 
-These skills produce **working papers, not filed returns**. Every output preserves a "Talk to a verified accountant" footer with a Calendly link. No client–accountant relationship is created by reading or applying these skills — that requires a formal engagement letter signed by both you and a verified accountant.
+These skills produce **working papers, not filed returns**. Check each fetched version’s applicability, sources, approval label (`approved` vs `not_yet_approved`) and published review record before using it. Preserve available provenance and contact links; do not invent a reviewer or booking link. Reading or applying skills does not create an engagement. Have a qualified professional review before filing or relying on a working paper.
 
-## License
+## Licence
 
-MIT (this plugin wrapper). Underlying skill content is AGPL-3.0 with attribution per [openaccountants/openaccountants](https://github.com/openaccountants/openaccountants/blob/main/LICENSE-ADDITIONAL.md). Commercial licensing available via `info@openaccountants.com`.
+MIT for this plugin wrapper. Skill content fetched from the MCP server has separate terms; check the source repository's [licensing document](https://github.com/openaccountants/openaccountants/blob/main/LICENSING.md) for the version-specific terms of any skill you use.
 
 ## Links
 
 - Website: [openaccountants.com](https://www.openaccountants.com)
-- Skills source (AGPL): [github.com/openaccountants/openaccountants](https://github.com/openaccountants/openaccountants)
+- Skills source: [github.com/openaccountants/openaccountants](https://github.com/openaccountants/openaccountants)
 - MCP server: `https://www.openaccountants.com/api/mcp`
 - Universal MCP server-card: `https://www.openaccountants.com/.well-known/mcp/server-card.json`
 - Verified accountant network: [openaccountants.com/network](https://www.openaccountants.com/network)
